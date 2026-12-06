@@ -1,0 +1,96 @@
+{
+  "name": "omlumar-desktop",
+  "productName": "Omlumar",
+  "version": "1.0.0",
+  "description": "Omlumar — the world is breathing together. Desktop app.",
+  "author": "Omlumar <omlumar.app@gmail.com>",
+  "homepage": "https://www.omlumar.com",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:linux": "electron-builder --linux --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.omlumar.desktop",
+    "productName": "Omlumar",
+    "copyright": "© 2026 Omlumar",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "offline.html",
+      "build/icon.png"
+    ],
+    "protocols": [
+      {
+        "name": "Omlumar",
+        "schemes": [
+          "omlumar"
+        ]
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.lifestyle",
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "NSCameraUsageDescription": "Omlumar uses the camera when you go live as a teacher.",
+        "NSMicrophoneUsageDescription": "Omlumar uses the microphone when you go live or join a live practice."
+      },
+      "identity": "-",
+      "artifactName": "Omlumar-mac.${ext}"
+    },
+    "dmg": {
+      "title": "Omlumar"
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Omlumar-windows.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Omlumar"
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "target": [
+        "AppImage"
+      ],
+      "category": "Education",
+      "artifactName": "Omlumar-linux.${ext}"
+    },
+    "publish": null
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/viktoriia-zagorodnikova/omlumar-showcase.git"
+  }
+}
