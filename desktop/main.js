@@ -87,6 +87,14 @@ function createWindow() {
     return { action: "deny" };
   });
   wc.on("will-navigate", (e, url) => {
+    // Google and Apple sign-in go straight to the person's browser, where their accounts are
+    if (isOwn(url) && /\/api\/auth\/(google|apple)(\?|$)/.test(new URL(url).pathname + new URL(url).search.slice(0, 1))) {
+      e.preventDefault();
+      const u = new URL(url);
+      u.searchParams.set("desktop", "1");
+      shell.openExternal(u.toString());
+      return;
+    }
     if (isOwn(url) || url.startsWith("file:")) return;
     e.preventDefault();
     if (/^(https?|mailto):/.test(url)) shell.openExternal(url);
