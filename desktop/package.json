@@ -1,7 +1,7 @@
 {
   "name": "omlumar-desktop",
   "productName": "Omlumar",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Omlumar — the world is breathing together. Desktop app.",
   "author": "Omlumar <omlumar.app@gmail.com>",
   "homepage": "https://www.omlumar.com",
@@ -29,6 +29,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "offline.js",
       "offline.html",
       "build/icon.png"
     ],

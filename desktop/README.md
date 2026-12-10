@@ -27,4 +27,4 @@ OMLUMAR_URL=http://localhost:3000 npm start  # against a local server
 ## Later
 
 - Apple Developer ID ($99/year) + notarization, and a Windows code-signing certificate, remove the warnings.
-- Google sign-in opens in the system browser (Google blocks sign-in inside apps); email sign-in works in the app.
+- Google and Apple sign-in continue in the system browser (they refuse sign-in inside apps) and come back to the app by an `omlumar://auth` link with a one-time code.

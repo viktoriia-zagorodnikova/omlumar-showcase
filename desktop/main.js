@@ -4,6 +4,7 @@
 const { app, BrowserWindow, Menu, shell, session, ipcMain, nativeTheme } = require("electron");
 const path = require("path");
 const fs = require("fs");
+const offline = require("./offline");
 
 const SITE = (process.env.OMLUMAR_URL || "https://www.omlumar.com").replace(/\/+$/, "");
 const ORIGIN = new URL(SITE).origin;
@@ -46,10 +47,13 @@ function saveState() {
   try { fs.writeFileSync(stateFile(), JSON.stringify({ ...b, maximized: win.isMaximized() })); } catch {}
 }
 
-function offline(failedUrl) {
-  const q = new URLSearchParams({ retry: isOwn(failedUrl) ? failedUrl : SITE });
+// The offline page: "no connection" with the videos saved for offline, or the library on its own.
+function offlinePage(failedUrl, library) {
+  const q = new URLSearchParams({ retry: failedUrl && isOwn(failedUrl) ? failedUrl : SITE });
+  if (library) q.set("library", "1");
   win.loadFile(path.join(__dirname, "offline.html"), { search: q.toString() });
 }
+const isTrusted = (url) => isOwn(url) || (url.startsWith("file:") && decodeURI(url.split("?")[0]).replace(/\\/g, "/").endsWith("/offline.html"));
 
 function createWindow() {
   const s = readState();
@@ -89,7 +93,7 @@ function createWindow() {
   });
   wc.on("did-fail-load", (_e, code, _desc, url, isMain) => {
     // -3 is a navigation the app itself cancelled, not a network problem
-    if (isMain && code !== -3) offline(url);
+    if (isMain && code !== -3) offlinePage(url);
   });
 
   win.loadURL(SITE + (pendingPath || "/"));
@@ -141,6 +145,7 @@ function buildMenu() {
       { label: "Teachers", accelerator: "CmdOrCtrl+4", click: () => go("/teachers") },
       { label: "My space", accelerator: "CmdOrCtrl+5", click: () => go("/me") },
       { label: "Messages", accelerator: "CmdOrCtrl+6", click: () => go("/messages") },
+      { label: "Saved for offline", accelerator: "CmdOrCtrl+7", click: () => { if (win) offlinePage(null, true); } },
       { type: "separator" },
       { label: "Wallet", click: () => go("/wallet") },
       { label: "Account settings", click: () => go("/account") },
@@ -161,6 +166,13 @@ nativeTheme.themeSource = "light";
 
 app.whenReady().then(() => {
   setupPermissions();
+  offline.setup({
+    site: SITE,
+    isTrusted,
+    onOpenLibrary: () => win && offlinePage(null, true),
+    // While a bought video plays, screenshots and screen recordings show a black window.
+    onProtect: (on) => win && win.setContentProtection(on),
+  });
   buildMenu();
   const link = process.argv.find((a) => a.startsWith("omlumar://"));
   if (link) pendingPath = linkToPath(link);
